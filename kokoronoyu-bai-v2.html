@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>こころの余白 v2</title>
+<style>
+  :root{
+    --bg:#eef3f1; --surface:#fbfcfb; --surface2:#e4ede8;
+    --ink:#20302c; --muted:#5a6d66; --accent:#2f6f5e; --accent-ink:#ffffff;
+    --accent-soft:#dcebe4; --border:#c9d8d1; --warm:#b96f32; --warm-soft:#f3e3d3;
+    --danger:#a33b32; --radius:18px;
+    --shadow:0 10px 30px rgba(32,48,44,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121a17; --surface:#1b2521; --surface2:#222f2a;
+      --ink:#e6efeb; --muted:#a9bcb4; --accent:#7fc7ae; --accent-ink:#10201a;
+      --accent-soft:#24382f; --border:#33463e; --warm:#e0a06a; --warm-soft:#3a2c20;
+      --danger:#f0a49c; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",sans-serif;
+    line-height:1.7;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:44px}
+  button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible{
+    outline:3px solid var(--warm); outline-offset:2px;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:28px 18px 56px}
+  .intro{display:flex; gap:20px; align-items:flex-start; margin-bottom:18px}
+  .intro-text{flex:1; min-width:0}
+  h1{
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+    font-size:clamp(26px,6vw,38px); line-height:1.35; margin:0 0 8px; font-weight:600;
+    letter-spacing:.02em;
+  }
+  .lead{margin:0; color:var(--muted); font-size:15px}
+  .rings{flex:0 0 auto; margin-top:4px}
+  @media (max-width:480px){ .rings{display:none} }
+  .notice{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:14px 18px; font-size:13.5px; color:var(--muted); margin-bottom:20px;
+  }
+  .notice p{margin:0 0 6px}
+  .notice p:last-child{margin-bottom:0}
+  .notice strong{color:var(--ink)}
+  .notice a{color:var(--accent); font-weight:600; padding:2px 0}
+  .tabs{display:flex; gap:8px; margin-bottom:16px}
+  .tab{
+    flex:1; border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    border-radius:999px; padding:10px 12px; font-weight:600; font-size:15px;
+  }
+  .tab[aria-selected="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:24px;
+    box-shadow:var(--shadow); padding:24px 22px;
+  }
+  .progress-row{display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:8px}
+  .progress-label{font-size:13px; color:var(--muted); font-weight:600; letter-spacing:.06em}
+  .progress-step{font-size:13px; color:var(--muted)}
+  .bar{height:8px; border-radius:999px; background:var(--surface2); overflow:hidden; margin-bottom:22px}
+  .bar-fill{height:100%; background:var(--accent); border-radius:999px; transition:width .35s ease}
+  @media (prefers-reduced-motion: reduce){ .bar-fill{transition:none} }
+  .q-kicker{font-size:13px; color:var(--accent); font-weight:700; letter-spacing:.08em; margin:0 0 4px}
+  h2.q-title{
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+    font-size:clamp(21px,5vw,27px); line-height:1.45; margin:0 0 6px; font-weight:600;
+  }
+  .q-hint{margin:0 0 18px; color:var(--muted); font-size:14px}
+  .options{display:grid; gap:10px; margin-bottom:20px}
+  .option{
+    text-align:left; width:100%; border:1.5px solid var(--border); background:var(--surface);
+    color:var(--ink); border-radius:16px; padding:14px 16px; min-height:58px;
+    display:flex; gap:12px; align-items:flex-start;
+  }
+  .option:hover{border-color:var(--accent)}
+  .option .mark{
+    flex:0 0 auto; width:24px; height:24px; margin-top:2px; border-radius:50%;
+    border:2px solid var(--border); display:grid; place-items:center; font-size:14px; color:transparent;
+  }
+  .option.multi .mark{border-radius:7px}
+  .option[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent)}
+  .option[aria-pressed="true"] .mark{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  .option .opt-label{font-weight:600; font-size:16px; line-height:1.5}
+  .option .opt-desc{display:block; font-weight:400; font-size:13.5px; color:var(--muted); margin-top:2px; line-height:1.6}
+  .slider-box{margin-bottom:20px; text-align:center}
+  .slider-value{
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+    font-size:64px; line-height:1.1; font-weight:600; color:var(--warm);
+  }
+  .slider-value small{font-size:20px; color:var(--muted)}
+  input[type="range"]{width:100%; height:44px; accent-color:var(--warm); margin:4px 0 0}
+  .slider-ends{display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:14px}
+  .num-row{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
+  .num-btn{
+    width:48px; height:48px; border-radius:50%; border:1.5px solid var(--border);
+    background:var(--surface); color:var(--ink); font-weight:600; font-size:16px; padding:0;
+  }
+  .num-btn[aria-pressed="true"]{background:var(--warm); border-color:var(--warm); color:#fff}
+  @media (prefers-color-scheme: dark){
+    .num-btn[aria-pressed="true"]{color:#241708}
+  }
+  .memo-label{display:block; font-size:14px; font-weight:600; margin-bottom:6px}
+  .memo-label span{color:var(--muted); font-weight:400}
+  textarea{
+    width:100%; border:1.5px solid var(--border); border-radius:14px; background:var(--surface);
+    color:var(--ink); font:inherit; font-size:15px; line-height:1.6; padding:12px 14px;
+    min-height:64px; resize:vertical;
+  }
+  textarea::placeholder{color:var(--muted)}
+  .nav{display:flex; gap:10px; margin-top:22px}
+  .btn{
+    border-radius:999px; padding:12px 22px; font-weight:700; font-size:16px;
+    border:1.5px solid var(--border); background:var(--surface); color:var(--ink); min-height:52px;
+  }
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); flex:1}
+  .btn.primary:disabled{opacity:.38; cursor:not-allowed}
+  .btn.ghost{flex:0 0 auto}
+  .btn:disabled{cursor:not-allowed}
+  .validation{color:var(--danger); font-size:14px; margin:12px 0 0; min-height:1.4em}
+  [hidden]{display:none !important}
+  .result-head{margin-bottom:6px}
+  .result-date{color:var(--muted); font-size:13.5px; margin:0}
+  .pain-compare{
+    display:flex; align-items:center; gap:16px; justify-content:center; text-align:center;
+    background:var(--warm-soft); border-radius:18px; padding:16px; margin:16px 0 20px; flex-wrap:wrap;
+  }
+  .pain-cell .pain-num{
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+    font-size:40px; line-height:1.1; font-weight:600; color:var(--warm);
+  }
+  .pain-cell .pain-cap{font-size:12.5px; color:var(--muted)}
+  .pain-arrow{font-size:22px; color:var(--muted)}
+  .record-list{margin:0; display:grid; gap:0}
+  .record-row{padding:13px 2px; border-top:1px solid var(--border)}
+  .record-row:first-child{border-top:none; padding-top:2px}
+  .record-row dt{font-size:13px; font-weight:700; color:var(--accent); letter-spacing:.05em; margin-bottom:2px}
+  .record-row dd{margin:0; font-size:15.5px; white-space:pre-wrap; overflow-wrap:anywhere}
+  .record-row dd .memo{display:block; color:var(--muted); font-size:14px; margin-top:3px}
+  .advice{
+    margin-top:24px; background:var(--surface2); border-radius:18px; padding:20px;
+  }
+  .advice h3{
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+    font-size:19px; line-height:1.45; margin:0 0 6px; font-weight:600;
+  }
+  .advice-note{margin:0 0 6px; color:var(--muted); font-size:13.5px}
+  .advice-list{margin:0; padding:0; list-style:none}
+  .advice-list li{padding:12px 0 2px; border-top:1px solid var(--border)}
+  .advice-list .advice-title{display:block; font-weight:700; font-size:15.5px}
+  .advice-list .advice-desc{display:block; color:var(--muted); font-size:14px; margin-top:2px}
+  .actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:22px}
+  .actions .btn{flex:1 1 140px}
+  .feedback{font-size:14px; color:var(--accent); font-weight:600; margin:12px 0 0; min-height:1.4em}
+  .history-note{color:var(--muted); font-size:13.5px; margin:0 0 14px}
+  .history-item{
+    background:var(--surface); border:1px solid var(--border); border-radius:20px;
+    padding:18px 20px; margin-bottom:14px; box-shadow:var(--shadow);
+  }
+  .history-top{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:8px}
+  .history-date{font-weight:700; font-size:15px}
+  .history-pain{color:var(--warm); font-weight:700; white-space:nowrap}
+  .history-summary{margin:0 0 10px; color:var(--muted); font-size:14.5px; overflow-wrap:anywhere}
+  .history-item details{margin-bottom:10px}
+  .history-item summary{
+    cursor:pointer; font-weight:600; color:var(--accent); padding:8px 0; min-height:44px;
+    display:flex; align-items:center;
+  }
+  .delete-btn{
+    border:1.5px solid var(--border); background:var(--surface); color:var(--danger);
+    border-radius:999px; padding:8px 18px; font-weight:600; font-size:14px; min-height:44px;
+  }
+  .delete-btn.confirm{background:var(--danger); border-color:var(--danger); color:#fff}
+  @media (prefers-color-scheme: dark){ .delete-btn.confirm{color:#2a100d} }
+  .empty{
+    text-align:center; color:var(--muted); padding:44px 20px; background:var(--surface);
+    border:1px dashed var(--border); border-radius:20px; font-size:15px;
+  }
+  .empty p{margin:0 0 16px}
+  footer{margin-top:28px; color:var(--muted); font-size:13px; text-align:center}
+  footer a{color:var(--accent); padding:6px 2px; display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro">
+    <div class="intro-text">
+      <h1>選んで、少し整理する</h1>
+      <p class="lead">考えを書き出す代わりに、近いものを選んでいく9つの質問です。答えに正解はありません。途中で戻って選び直せます。</p>
+    </div>
+    <svg class="rings" width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
+      <circle cx="46" cy="46" r="42" fill="none" stroke="var(--border)" stroke-width="1.5"/>
+      <circle cx="46" cy="46" r="30" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity=".55"/>
+      <circle cx="46" cy="46" r="18" fill="var(--accent-soft)"/>
+      <circle cx="46" cy="46" r="6" fill="var(--warm)"/>
+    </svg>
+  </div>
+
+  <div class="notice" role="note">
+    <p><strong>これは診断や治療の代わりではありません。</strong>一般的な思考整理の手順を、選択式にした試作品です。</p>
+    <p>つらさが強いとき、日常生活に支障が出ているときは、専門家や医療機関に相談してください。相談先は厚生労働省「<a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">まもろうよ こころ</a>」にまとまっています。</p>
+    <p>入力内容は外部へ送信されません。記録はこの画面を開いている間だけ表示され、再読み込みすると消えます。画面に残るため、共有端末では使わないでください。残したい記録は、最後にコピーまたはダウンロードできます。</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="表示の切り替え">
+    <button class="tab" id="tabFlow" role="tab" aria-selected="true" type="button">記録する</button>
+    <button class="tab" id="tabHistory" role="tab" aria-selected="false" type="button">これまでの記録（<span id="historyCount">0</span>）</button>
+  </div>
+
+  <!-- 質問フロー -->
+  <section id="flowView" class="card" aria-live="polite">
+    <div class="progress-row">
+      <span class="progress-label">思考の整理</span>
+      <span class="progress-step" id="progressStep">1 / 9</span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="質問の進み具合" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1" id="progressBar">
+      <div class="bar-fill" id="progressFill" style="width:11%"></div>
+    </div>
+    <p class="q-kicker" id="qKicker"></p>
+    <h2 class="q-title" id="qTitle"></h2>
+    <p class="q-hint" id="qHint"></p>
+    <div class="options" id="options"></div>
+    <div class="slider-box" id="sliderBox" hidden>
+      <div class="slider-value"><span id="sliderNum">5</span><small> / 10</small></div>
+      <input type="range" id="slider" min="0" max="10" step="1" value="5" aria-label="つらさの強さ、0から10" />
+      <div class="slider-ends"><span>0：ほとんどない</span><span>10：とても強い</span></div>
+      <div class="num-row" id="numRow" role="group" aria-label="数字で選ぶ"></div>
+    </div>
+    <label class="memo-label" for="memo">一言メモ <span>（任意・当てはまらないときや、残しておきたい言葉があれば）</span></label>
+    <textarea id="memo" rows="2" placeholder="書かなくても進めます"></textarea>
+    <p class="validation" id="validation" role="alert"></p>
+    <div class="nav">
+      <button class="btn ghost" id="backBtn" type="button">← 戻る</button>
+      <button class="btn primary" id="nextBtn" type="button">次へ →</button>
+    </div>
+  </section>
+
+  <!-- 完了・記録表示 -->
+  <section id="resultView" class="card" hidden>
+    <div class="result-head">
+      <p class="q-kicker">記録がまとまりました</p>
+      <h2 class="q-title">今日の整理</h2>
+      <p class="result-date" id="resultDate"></p>
+    </div>
+    <div class="pain-compare">
+      <div class="pain-cell">
+        <div class="pain-num" id="painBefore"></div>
+        <div class="pain-cap">整理前</div>
+      </div>
+      <div class="pain-arrow" aria-hidden="true">→</div>
+      <div class="pain-cell">
+        <div class="pain-num" id="painAfter"></div>
+        <div class="pain-cap">整理後</div>
+      </div>
+    </div>
+    <dl class="record-list" id="resultList"></dl>
+    <div class="advice">
+      <h3>よくある次の一手</h3>
+      <p class="advice-note">これは一般論の紹介です。あなたの状態を見た診断・治療・推奨ではなく、回答内容によって表示が変わるものでもありません。合わないものは、無理にやらなくて大丈夫です。</p>
+      <ul class="advice-list">
+        <li>
+          <span class="advice-title">事実を1つ確かめる</span>
+          <span class="advice-desc">推測と、実際に確認できる事実を分けてみる方法です。連絡や記録など、小さく確かめられることからで構いません。</span>
+        </li>
+        <li>
+          <span class="advice-title">今日の分を区切る</span>
+          <span class="advice-desc">今日やることと、明日以降に回すことを分けて書き出す方法です。全部を一度に片づけようとせず、区切りをつけます。</span>
+        </li>
+        <li>
+          <span class="advice-title">休む</span>
+          <span class="advice-desc">眠る、横になる、水分をとるなど、体を休める選択肢です。判断は、少し休んだあとに回すこともできます。</span>
+        </li>
+        <li>
+          <span class="advice-title">誰かに一言相談する</span>
+          <span class="advice-desc">信頼できる人に、状況を一言だけ伝えてみる方法です。答えをもらうためでなく、言葉にすること自体が整理になる場合もあります。</span>
+        </li>
+      </ul>
+    </div>
+    <div class="actions">
+      <button class="btn" id="copyBtn" type="button">記録をコピー</button>
+      <button class="btn" id="downloadBtn" type="button">テキストで保存</button>
+      <button class="btn primary" id="againBtn" type="button">もう一度記録する</button>
+    </div>
+    <p class="feedback" id="resultFeedback" role="status"></p>
+  </section>
+
+  <!-- 過去記録 -->
+  <section id="historyView" hidden>
+    <p class="history-note">この画面を開いている間に作った記録です。再読み込みすると消えるので、残したいものは各記録からコピー・保存してください。</p>
+    <div id="historyList"></div>
+  </section>
+
+  <footer>
+    つらいときの相談先：<a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">厚生労働省「まもろうよ こころ」</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var QUESTIONS = [
+    {
+      kicker:"きっかけ", title:"何がありましたか？",
+      hint:"いちばん近いものを1つ選んでください。細かい事情はメモに書けます。",
+      type:"single",
+      options:[
+        {label:"仕事・作業のこと"},
+        {label:"人とのやり取りのこと"},
+        {label:"お金・将来のこと"},
+        {label:"体調・眠りのこと"},
+        {label:"きっかけはよく分からない"}
+      ]
+    },
+    {
+      kicker:"いまの状態", title:"いまのつらさは、0〜10でどれくらいですか？",
+      hint:"正確でなくて大丈夫です。いまの感覚に近いところを選んでください。",
+      type:"slider"
+    },
+    {
+      kicker:"浮かんだ考え", title:"そのとき、どんな考えが浮かびましたか？",
+      hint:"頭に浮かんだ言葉に、いちばん近い型を選んでください。",
+      type:"single",
+      options:[
+        {label:"失敗したら終わりだ"},
+        {label:"自分だけが悪い"},
+        {label:"嫌われたに違いない"},
+        {label:"この先ずっとこうだ"},
+        {label:"やるべきことができていない"},
+        {label:"どうせうまくいかない"}
+      ]
+    },
+    {
+      kicker:"思考の罠チェック", title:"その考えには、こんな偏りが混ざっていませんか？",
+      hint:"当てはまるものをすべて選べます。無理に当てはめる必要はありません。",
+      type:"multi",
+      options:[
+        {label:"白黒思考", desc:"成功か失敗か、全部か無かで考えている"},
+        {label:"最悪の想像", desc:"起きるかどうか分からない最悪の結末を前提にしている"},
+        {label:"相手の気持ちの決めつけ", desc:"確かめていないのに、相手の考えを決めている"},
+        {label:"悪いことだけに注目", desc:"うまくいったことや普通だったことを見落としている"},
+        {label:"自己批判への偏り", desc:"事情や偶然より、自分への責めが大きくなっている"},
+        {label:"当てはまらない", desc:"どれも特に当てはまらない", exclusive:true}
+      ]
+    },
+    {
+      kicker:"事実の確認", title:"その考えを裏づける事実は、どのくらいありますか？",
+      hint:"気持ちの強さではなく、実際に確認できる事実で考えてみてください。",
+      type:"single",
+      options:[
+        {label:"かなりある", desc:"具体的な出来事や言葉として確認できる"},
+        {label:"少しある", desc:"一部は事実だが、全部ではない"},
+        {label:"ほとんどない", desc:"想像や推測が中心になっている"},
+        {label:"分からない", desc:"まだ確かめられていない"}
+      ]
+    },
+    {
+      kicker:"反対側の事実", title:"その考えと反対側の事実はありますか？",
+      hint:"小さなことでも構いません。思いつかなければ、そのままで大丈夫です。",
+      type:"single",
+      options:[
+        {label:"ある", desc:"考えと食い違う出来事を思い出せる"},
+        {label:"少しある", desc:"例外や、うまくいった部分がある"},
+        {label:"思いつかない", desc:"いまは反対側の事実が出てこない"},
+        {label:"分からない", desc:"確かめないと判断できない"}
+      ]
+    },
+    {
+      kicker:"別の見方", title:"別の見方をすると、どれが近いですか？",
+      hint:"無理に前向きにする必要はありません。少しだけ幅が広がる見方を選んでください。",
+      type:"single",
+      options:[
+        {label:"部分的にはできている"},
+        {label:"相手の事情は、まだ分からない"},
+        {label:"最悪の結末とは限らない"},
+        {label:"今日の分は、ここで区切れる"},
+        {label:"分からないままでもよい"},
+        {label:"助けを借りる選択肢もある"}
+      ]
+    },
+    {
+      kicker:"小さな一歩", title:"次にできる小さな一歩は、どれですか？",
+      hint:"大きな解決でなくて構いません。今日できる範囲で選んでください。",
+      type:"single",
+      options:[
+        {label:"事実を1つ確認する"},
+        {label:"誰かに一言相談する"},
+        {label:"書き出して区切る"},
+        {label:"休む"},
+        {label:"様子を見る"}
+      ]
+    },
+    {
+      kicker:"整理のあと", title:"整理してみて、いまのつらさは0〜10でどれくらいですか？",
+      hint:"変わっていなくても大丈夫です。いまの感覚を選んでください。",
+      type:"slider"
+    }
+  ];
+
+  var RECORD_LABELS = [
+    "何があったか","整理前のつらさ","浮かんだ考え","思考の罠チェック",
+    "考えを裏づける事実","反対側の事実","別の見方","小さな一歩","整理後のつらさ"
+  ];
+
+  var step = 0;
+  var answers = QUESTIONS.map(function(){ return { value:null, memo:"" }; });
+  var records = [];
+  var currentRecord = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var flowView=$("flowView"), resultView=$("resultView"), historyView=$("historyView");
+  var optionsEl=$("options"), sliderBox=$("sliderBox"), slider=$("slider"),
+      sliderNum=$("sliderNum"), numRow=$("numRow"), memoEl=$("memo"),
+      backBtn=$("backBtn"), nextBtn=$("nextBtn"), validation=$("validation");
+
+  // 数字ボタン（スライダーの代わりにも使える）
+  var numBtns = [];
+  for (var n=0; n<=10; n++){
+    (function(n){
+      var b=document.createElement("button");
+      b.type="button"; b.className="num-btn"; b.textContent=String(n);
+      b.setAttribute("aria-pressed","false");
+      b.setAttribute("aria-label","つらさ "+n);
+      b.addEventListener("click",function(){ setSlider(n); });
+      numRow.appendChild(b); numBtns.push(b);
+    })(n);
+  }
+  function setSlider(v){
+    slider.value=String(v); sliderNum.textContent=String(v);
+    numBtns.forEach(function(b,i){ b.setAttribute("aria-pressed", i===v ? "true":"false"); });
+    answers[step].value=v;
+    updateNav();
+  }
+  slider.addEventListener("input",function(){ setSlider(parseInt(slider.value,10)); });
+
+  function isAnswered(i){
+    var a=answers[i], q=QUESTIONS[i];
+    if (q.type==="slider") return typeof a.value==="number";
+    if (a.memo && a.memo.trim().length>0) return true; // メモだけでも進める
+    if (q.type==="multi") return Array.isArray(a.value) && a.value.length>0;
+    return typeof a.value==="string" && a.value.length>0;
+  }
+
+  function renderStep(){
+    var q=QUESTIONS[step], a=answers[step];
+    $("progressStep").textContent=(step+1)+" / "+QUESTIONS.length;
+    $("progressFill").style.width=((step+1)/QUESTIONS.length*100)+"%";
+    $("progressBar").setAttribute("aria-valuenow",String(step+1));
+    $("qKicker").textContent="質問 "+(step+1)+"｜"+q.kicker;
+    $("qTitle").textContent=q.title;
+    $("qHint").textContent=q.hint;
+    memoEl.value=a.memo||"";
+    validation.textContent="";
+
+    optionsEl.innerHTML="";
+    if (q.type==="slider"){
+      optionsEl.hidden=true; sliderBox.hidden=false;
+      setSlider(typeof a.value==="number" ? a.value : 5);
+    } else {
+      optionsEl.hidden=false; sliderBox.hidden=true;
+      q.options.forEach(function(opt){
+        var b=document.createElement("button");
+        b.type="button";
+        b.className="option"+(q.type==="multi" ? " multi":"");
+        var selected = q.type==="multi"
+          ? (Array.isArray(a.value) && a.value.indexOf(opt.label)>=0)
+          : a.value===opt.label;
+        b.setAttribute("aria-pressed", selected ? "true":"false");
+        var mark=document.createElement("span"); mark.className="mark"; mark.textContent="✓"; mark.setAttribute("aria-hidden","true");
+        var text=document.createElement("span");
+        var lab=document.createElement("span"); lab.className="opt-label"; lab.textContent=opt.label;
+        text.appendChild(lab);
+        if (opt.desc){
+          var d=document.createElement("span"); d.className="opt-desc"; d.textContent=opt.desc;
+          text.appendChild(d);
+        }
+        b.appendChild(mark); b.appendChild(text);
+        b.addEventListener("click",function(){
+          if (q.type==="multi"){
+            var cur=Array.isArray(answers[step].value) ? answers[step].value.slice() : [];
+            var idx=cur.indexOf(opt.label);
+            if (opt.exclusive){
+              cur = idx>=0 ? [] : [opt.label];
+            } else {
+              var ex=q.options.filter(function(o){return o.exclusive;})[0];
+              if (ex) cur=cur.filter(function(v){return v!==ex.label;});
+              if (idx>=0) cur.splice(cur.indexOf(opt.label),1); else cur.push(opt.label);
+            }
+            answers[step].value=cur;
+          } else {
+            answers[step].value=opt.label;
+          }
+          validation.textContent="";
+          // 再描画せず選択状態だけ更新（フォーカスとメモ入力を保つ）
+          var btns=optionsEl.querySelectorAll(".option");
+          q.options.forEach(function(o,j){
+            var sel = q.type==="multi"
+              ? (Array.isArray(answers[step].value) && answers[step].value.indexOf(o.label)>=0)
+              : answers[step].value===o.label;
+            btns[j].setAttribute("aria-pressed", sel ? "true":"false");
+          });
+          updateNav();
+        });
+        optionsEl.appendChild(b);
+      });
+    }
+    updateNav();
+  }
+  memoEl.addEventListener("input",function(){ answers[step].memo=memoEl.value; updateNav(); });
+
+  function updateNav(){
+    backBtn.disabled = step===0;
+    backBtn.style.display = step===0 ? "none":"";
+    nextBtn.textContent = step===QUESTIONS.length-1 ? "記録をまとめる" : "次へ →";
+    nextBtn.disabled = !isAnswered(step);
+  }
+
+  backBtn.addEventListener("click",function(){
+    if (step>0){ answers[step].memo=memoEl.value; step--; renderStep(); window.scrollTo({top:0}); }
+  });
+  nextBtn.addEventListener("click",function(){
+    answers[step].memo=memoEl.value;
+    if (!isAnswered(step)){
+      validation.textContent="近いものを選ぶか、メモに一言書いてください。";
+      return;
+    }
+    if (step<QUESTIONS.length-1){
+      step++; renderStep(); window.scrollTo({top:0});
+    } else {
+      finish();
+    }
+  });
+
+  function formatDate(d){
+    var p=function(x){return (x<10?"0":"")+x;};
+    return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+p(d.getHours())+":"+p(d.getMinutes());
+  }
+  function valueText(i, a){
+    if (QUESTIONS[i].type==="slider") return a.value+" / 10";
+    if (Array.isArray(a.value) && a.value.length>0) return a.value.join("、");
+    if (typeof a.value==="string" && a.value.length>0) return a.value;
+    return "（選択なし・メモのみ）";
+  }
+
+  function finish(){
+    currentRecord={
+      id:Date.now(),
+      date:new Date(),
+      answers:answers.map(function(a){
+        return { value:Array.isArray(a.value)?a.value.slice():a.value, memo:(a.memo||"").trim() };
+      })
+    };
+    records.unshift(currentRecord);
+    $("historyCount").textContent=String(records.length);
+    showResult(currentRecord);
+    switchTab("flow");
+    window.scrollTo({top:0});
+  }
+
+  function buildRecordList(rec){
+    var dl=document.createElement("dl"); dl.className="record-list";
+    rec.answers.forEach(function(a,i){
+      if (i===1 || i===8) {
+        if (!a.memo) return; // つらさの数値は上部に表示。メモがあるときだけ行を出す
+      }
+      var row=document.createElement("div"); row.className="record-row";
+      var dt=document.createElement("dt"); dt.textContent=RECORD_LABELS[i];
+      var dd=document.createElement("dd"); dd.textContent=valueText(i,a);
+      if (a.memo){
+        var m=document.createElement("span"); m.className="memo"; m.textContent="メモ："+a.memo;
+        dd.appendChild(m);
+      }
+      row.appendChild(dt); row.appendChild(dd); dl.appendChild(row);
+    });
+    return dl;
+  }
+
+  function showResult(rec){
+    flowView.hidden=true; historyView.hidden=true; resultView.hidden=false;
+    $("resultDate").textContent=formatDate(rec.date);
+    $("painBefore").textContent=String(rec.answers[1].value);
+    $("painAfter").textContent=String(rec.answers[8].value);
+    var list=$("resultList");
+    var fresh=buildRecordList(rec);
+    list.replaceWith(fresh); fresh.id="resultList";
+    $("resultFeedback").textContent="";
+  }
+
+  function recordToText(rec){
+    var lines=["こころの余白 記録（"+formatDate(rec.date)+"）",""];
+    rec.answers.forEach(function(a,i){
+      lines.push("■ "+RECORD_LABELS[i]+"："+valueText(i,a));
+      if (a.memo) lines.push("　メモ："+a.memo);
+    });
+    return lines.join("\n");
+  }
+
+  $("copyBtn").addEventListener("click",function(){
+    if (!currentRecord) return;
+    var text=recordToText(currentRecord);
+    var done=function(){ $("resultFeedback").textContent="コピーしました。メモアプリなどに貼って残せます。"; };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){ fallbackCopy(text,done); });
+    } else { fallbackCopy(text,done); }
+  });
+  function fallbackCopy(text,done){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ $("resultFeedback").textContent="コピーできませんでした。「テキストで保存」を使ってください。"; }
+    document.body.removeChild(ta);
+  }
+
+  $("downloadBtn").addEventListener("click",function(){
+    if (!currentRecord) return;
+    var blob=new Blob([recordToText(currentRecord)],{type:"text/plain;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    var d=currentRecord.date, p=function(x){return (x<10?"0":"")+x;};
+    a.href=url;
+    a.download="kokoro-record-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".txt";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+    $("resultFeedback").textContent="テキストファイルを保存しました。";
+  });
+
+  $("againBtn").addEventListener("click",function(){
+    step=0;
+    answers=QUESTIONS.map(function(){ return { value:null, memo:"" }; });
+    currentRecord=null;
+    resultView.hidden=true; historyView.hidden=true; flowView.hidden=false;
+    renderStep(); window.scrollTo({top:0});
+  });
+
+  // 過去記録
+  function renderHistory(){
+    var box=$("historyList"); box.innerHTML="";
+    $("historyCount").textContent=String(records.length);
+    if (records.length===0){
+      var empty=document.createElement("div"); empty.className="empty";
+      var p=document.createElement("p");
+      p.textContent="まだ記録がありません。質問に答えると、ここに残ります（この画面を開いている間だけ）。";
+      var b=document.createElement("button"); b.type="button"; b.className="btn primary";
+      b.textContent="記録をはじめる"; b.style.flex="none";
+      b.addEventListener("click",function(){ switchTab("flow"); });
+      empty.appendChild(p); empty.appendChild(b); box.appendChild(empty);
+      return;
+    }
+    records.forEach(function(rec){
+      var item=document.createElement("article"); item.className="history-item";
+      var top=document.createElement("div"); top.className="history-top";
+      var date=document.createElement("span"); date.className="history-date"; date.textContent=formatDate(rec.date);
+      var pain=document.createElement("span"); pain.className="history-pain";
+      pain.textContent="つらさ "+rec.answers[1].value+" → "+rec.answers[8].value;
+      top.appendChild(date); top.appendChild(pain);
+      var summary=document.createElement("p"); summary.className="history-summary";
+      summary.textContent=valueText(0,rec.answers[0])+"／"+valueText(2,rec.answers[2])+"／別の見方："+valueText(6,rec.answers[6]);
+      var details=document.createElement("details");
+      var sum=document.createElement("summary"); sum.textContent="記録の全文を見る";
+      details.appendChild(sum); details.appendChild(buildRecordList(rec));
+      var del=document.createElement("button"); del.type="button"; del.className="delete-btn";
+      del.textContent="この記録を削除";
+      var armed=false, timer=null;
+      del.addEventListener("click",function(){
+        if (!armed){
+          armed=true; del.classList.add("confirm"); del.textContent="本当に削除する（もう一度押す）";
+          timer=setTimeout(function(){
+            armed=false; del.classList.remove("confirm"); del.textContent="この記録を削除";
+          },4000);
+          return;
+        }
+        clearTimeout(timer);
+        records=records.filter(function(r){ return r.id!==rec.id; });
+        if (currentRecord && currentRecord.id===rec.id) currentRecord=null;
+        renderHistory();
+      });
+      item.appendChild(top); item.appendChild(summary); item.appendChild(details); item.appendChild(del);
+      box.appendChild(item);
+    });
+  }
+
+  // タブ
+  function switchTab(which){
+    var flow = which==="flow";
+    $("tabFlow").setAttribute("aria-selected", flow?"true":"false");
+    $("tabHistory").setAttribute("aria-selected", flow?"false":"true");
+    if (flow){
+      historyView.hidden=true;
+      if (currentRecord && !resultView.hidden){ /* 結果表示のまま */ }
+      else if (resultView.hidden){ flowView.hidden=false; }
+      else { flowView.hidden=true; }
+    } else {
+      flowView.hidden=true; resultView.hidden=true; historyView.hidden=false;
+      renderHistory();
+    }
+  }
+  $("tabFlow").addEventListener("click",function(){
+    // 記録タブに戻るときは質問フロー（または直近の結果）を表示
+    if (currentRecord){ showResult(currentRecord); }
+    else { resultView.hidden=true; flowView.hidden=false; }
+    switchTab("flow");
+  });
+  $("tabHistory").addEventListener("click",function(){ switchTab("history"); });
+
+  renderStep();
+})();
+</script>
+</body>
+</html>
